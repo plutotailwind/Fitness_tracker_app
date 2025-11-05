@@ -1305,7 +1305,7 @@ class _LiveExerciseScreenState extends State<LiveExerciseScreen> {
               liveLandmarks: _liveLandmarksOffsets,
               referenceLandmarks: _referenceLandmarksOffsets,
               disableWebcam: true,
-              disableReferenceVideo: true,
+              disableReferenceVideo: false,
             ),
           ),
           const SizedBox(height: 8),
@@ -1374,46 +1374,46 @@ class _LiveExerciseScreenState extends State<LiveExerciseScreen> {
                 ),
                 
                 // Reference capture/upload button
-                if (!_isRecordingReference)
-                  OutlinedButton.icon(
-                    onPressed: _showReferenceOptions,
-                    icon: const Icon(Icons.add_circle_outline, color: Colors.blue),
-                    label: const Text('Add Reference'),
-                  )
-                else
-                  OutlinedButton.icon(
-                    onPressed: _stopReferenceRecording,
-                    icon: const Icon(Icons.stop, color: Colors.red),
-                    label: const Text('Stop Recording'),
-                  ),
+                // if (!_isRecordingReference)
+                //   OutlinedButton.icon(
+                //     onPressed: _showReferenceOptions,
+                //     icon: const Icon(Icons.add_circle_outline, color: Colors.blue),
+                //     label: const Text('Add Reference'),
+                //   )
+                // else
+                //   OutlinedButton.icon(
+                //     onPressed: _stopReferenceRecording,
+                //     icon: const Icon(Icons.stop, color: Colors.red),
+                //     label: const Text('Stop Recording'),
+                //   ),
                 
                 // Start/Stop Guided Workout button
-                if (_sessionState == SessionState.idle || _sessionState == SessionState.finished)
-                  ElevatedButton.icon(
-                    onPressed: (_selectedReferenceVideo != null || _hasReference) ? _startGuidedSession : null,
-                    icon: const Icon(Icons.play_arrow),
-                    label: const Text('Start Guided Workout'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: (_selectedReferenceVideo != null || _hasReference) ? Colors.green : Colors.grey,
-                      foregroundColor: Colors.white,
-                    ),
-                  )
-                else
-                  ElevatedButton.icon(
-                    onPressed: _stopSession,
-                    icon: const Icon(Icons.stop),
-                    label: const Text('Stop Workout'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red,
-                      foregroundColor: Colors.white,
-                    ),
-                  ),
-
+                // if (_sessionState == SessionState.idle || _sessionState == SessionState.finished)
+                //   ElevatedButton.icon(
+                //     onPressed: (_selectedReferenceVideo != null || _hasReference) ? _startGuidedSession : null,
+                //     icon: const Icon(Icons.play_arrow),
+                //     label: const Text('Start Guided Workout'),
+                //     style: ElevatedButton.styleFrom(
+                //       backgroundColor: (_selectedReferenceVideo != null || _hasReference) ? Colors.green : Colors.grey,
+                //       foregroundColor: Colors.white,
+                //     ),
+                //   )
+                // else
+                //   ElevatedButton.icon(
+                //     onPressed: _stopSession,
+                //     icon: const Icon(Icons.stop),
+                //     label: const Text('Stop Workout'),
+                //     style: ElevatedButton.styleFrom(
+                //       backgroundColor: Colors.red,
+                //       foregroundColor: Colors.white,
+                //     ),
+                //   ),
+                //
                 // External Python workout launcher
                 ElevatedButton.icon(
                   onPressed: _startExternalWorkout,
                   icon: const Icon(Icons.open_in_new),
-                  label: const Text('Start External Workout (Python)'),
+                  label: const Text('Start Workout'),
                 ),
                 
                 // Loading indicator
@@ -1483,73 +1483,73 @@ class _LiveExerciseScreenState extends State<LiveExerciseScreen> {
                     ),
                 ],
               ),
-            ),
-          const SizedBox(height: 8),
-          // Real-time feedback panel
-          Expanded(
-            flex: 1,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.grey[100],
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.grey.shade300),
-                ),
-                padding: const EdgeInsets.all(12),
-        child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-          children: [
-                        const Icon(Icons.feedback, size: 18, color: Colors.black54),
-                        const SizedBox(width: 6),
-                        const Text('Real-time feedback', style: TextStyle(fontWeight: FontWeight.bold)),
-                        const Spacer(),
-                        Builder(builder: (context) {
-                          final avg = _formScoreSamples == 0 ? 0.0 : (_formScoreAccum / _formScoreSamples * 100);
-                          return Text('Form score: ${avg.toStringAsFixed(0)}%');
-                        }),
-                        if (_lastAnalysisResult != null) ...[
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: _lastAnalysisResult!.score > 0.7 ? Colors.green : 
-                                     _lastAnalysisResult!.score > 0.4 ? Colors.orange : Colors.red,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              'API: ${(_lastAnalysisResult!.score * 100).toStringAsFixed(0)}%',
-                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Expanded(
-                      child: ListView.builder(
-                        itemCount: _realtimeFeedback.length > 5 ? 5 : _realtimeFeedback.length,
-                        itemBuilder: (context, index) {
-                          final tip = _realtimeFeedback[_realtimeFeedback.length - 1 - index];
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 1.0),
-                            child: Text('• $tip'),
-                          );
-                        },
-                      ),
-                    ),
-                    if (!_isDetectorReady)
-                      const Text(
-                        'Note: Pose detector not ready. Ensure google_mlkit_pose_detection is configured.',
-                        style: TextStyle(color: Colors.redAccent, fontSize: 12),
-                      ),
-                  ],
-                ),
-              ),
-              ),
-            ),
+            )
+        //   const SizedBox(height: 8),
+        //   // Real-time feedback panel
+        //   Expanded(
+        //     flex: 1,
+        //     child: Padding(
+        //       padding: const EdgeInsets.symmetric(horizontal: 16.0),
+        //       child: Container(
+        //         decoration: BoxDecoration(
+        //           color: Colors.grey[100],
+        //           borderRadius: BorderRadius.circular(12),
+        //           border: Border.all(color: Colors.grey.shade300),
+        //         ),
+        //         padding: const EdgeInsets.all(12),
+        // child: Column(
+        //           crossAxisAlignment: CrossAxisAlignment.start,
+        //           children: [
+        //             Row(
+        //   children: [
+        //                 const Icon(Icons.feedback, size: 18, color: Colors.black54),
+        //                 const SizedBox(width: 6),
+        //                 const Text('Real-time feedback', style: TextStyle(fontWeight: FontWeight.bold)),
+        //                 const Spacer(),
+        //                 Builder(builder: (context) {
+        //                   final avg = _formScoreSamples == 0 ? 0.0 : (_formScoreAccum / _formScoreSamples * 100);
+        //                   return Text('Form score: ${avg.toStringAsFixed(0)}%');
+        //                 }),
+        //                 if (_lastAnalysisResult != null) ...[
+        //                   const SizedBox(width: 8),
+        //                   Container(
+        //                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        //                     decoration: BoxDecoration(
+        //                       color: _lastAnalysisResult!.score > 0.7 ? Colors.green : 
+        //                              _lastAnalysisResult!.score > 0.4 ? Colors.orange : Colors.red,
+        //                       borderRadius: BorderRadius.circular(12),
+        //                     ),
+        //                     child: Text(
+        //                       'API: ${(_lastAnalysisResult!.score * 100).toStringAsFixed(0)}%',
+        //                       style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+        //                     ),
+        //                   ),
+        //                 ],
+        //               ],
+        //             ),
+        //             const SizedBox(height: 4),
+        //             Expanded(
+        //               child: ListView.builder(
+        //                 itemCount: _realtimeFeedback.length > 5 ? 5 : _realtimeFeedback.length,
+        //                 itemBuilder: (context, index) {
+        //                   final tip = _realtimeFeedback[_realtimeFeedback.length - 1 - index];
+        //                   return Padding(
+        //                     padding: const EdgeInsets.symmetric(vertical: 1.0),
+        //                     child: Text('• $tip'),
+        //                   );
+        //                 },
+        //               ),
+        //             ),
+        //             if (!_isDetectorReady)
+        //               const Text(
+        //                 'Note: Pose detector not ready. Ensure google_mlkit_pose_detection is configured.',
+        //                 style: TextStyle(color: Colors.redAccent, fontSize: 12),
+        //               ),
+        //           ],
+        //         ),
+        //       ),
+        //       ),
+        //     ),
           ],
       ),
     );
