@@ -2065,6 +2065,918 @@ class WalletTransactionsCompanion extends UpdateCompanion<WalletTransaction> {
   }
 }
 
+class $ExerciseSessionsTable extends ExerciseSessions
+    with TableInfo<$ExerciseSessionsTable, ExerciseSession> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ExerciseSessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<int> userId = GeneratedColumn<int>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _exerciseTypeMeta = const VerificationMeta(
+    'exerciseType',
+  );
+  @override
+  late final GeneratedColumn<String> exerciseType = GeneratedColumn<String>(
+    'exercise_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
+  @override
+  late final GeneratedColumn<String> startedAt = GeneratedColumn<String>(
+    'started_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _endedAtMeta = const VerificationMeta(
+    'endedAt',
+  );
+  @override
+  late final GeneratedColumn<String> endedAt = GeneratedColumn<String>(
+    'ended_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _totalRepsMeta = const VerificationMeta(
+    'totalReps',
+  );
+  @override
+  late final GeneratedColumn<int> totalReps = GeneratedColumn<int>(
+    'total_reps',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _durationSecondsMeta = const VerificationMeta(
+    'durationSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> durationSeconds = GeneratedColumn<int>(
+    'duration_seconds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _formScoreMeta = const VerificationMeta(
+    'formScore',
+  );
+  @override
+  late final GeneratedColumn<int> formScore = GeneratedColumn<int>(
+    'form_score',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    userId,
+    exerciseType,
+    startedAt,
+    endedAt,
+    totalReps,
+    durationSeconds,
+    formScore,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'exercise_sessions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ExerciseSession> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('exercise_type')) {
+      context.handle(
+        _exerciseTypeMeta,
+        exerciseType.isAcceptableOrUnknown(
+          data['exercise_type']!,
+          _exerciseTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_exerciseTypeMeta);
+    }
+    if (data.containsKey('started_at')) {
+      context.handle(
+        _startedAtMeta,
+        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
+      );
+    }
+    if (data.containsKey('ended_at')) {
+      context.handle(
+        _endedAtMeta,
+        endedAt.isAcceptableOrUnknown(data['ended_at']!, _endedAtMeta),
+      );
+    }
+    if (data.containsKey('total_reps')) {
+      context.handle(
+        _totalRepsMeta,
+        totalReps.isAcceptableOrUnknown(data['total_reps']!, _totalRepsMeta),
+      );
+    }
+    if (data.containsKey('duration_seconds')) {
+      context.handle(
+        _durationSecondsMeta,
+        durationSeconds.isAcceptableOrUnknown(
+          data['duration_seconds']!,
+          _durationSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('form_score')) {
+      context.handle(
+        _formScoreMeta,
+        formScore.isAcceptableOrUnknown(data['form_score']!, _formScoreMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ExerciseSession map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ExerciseSession(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}user_id'],
+      )!,
+      exerciseType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}exercise_type'],
+      )!,
+      startedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}started_at'],
+      )!,
+      endedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ended_at'],
+      ),
+      totalReps: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_reps'],
+      )!,
+      durationSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration_seconds'],
+      )!,
+      formScore: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}form_score'],
+      ),
+    );
+  }
+
+  @override
+  $ExerciseSessionsTable createAlias(String alias) {
+    return $ExerciseSessionsTable(attachedDatabase, alias);
+  }
+}
+
+class ExerciseSession extends DataClass implements Insertable<ExerciseSession> {
+  final int id;
+  final int userId;
+  final String exerciseType;
+  final String startedAt;
+  final String? endedAt;
+  final int totalReps;
+  final int durationSeconds;
+  final int? formScore;
+  const ExerciseSession({
+    required this.id,
+    required this.userId,
+    required this.exerciseType,
+    required this.startedAt,
+    this.endedAt,
+    required this.totalReps,
+    required this.durationSeconds,
+    this.formScore,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['user_id'] = Variable<int>(userId);
+    map['exercise_type'] = Variable<String>(exerciseType);
+    map['started_at'] = Variable<String>(startedAt);
+    if (!nullToAbsent || endedAt != null) {
+      map['ended_at'] = Variable<String>(endedAt);
+    }
+    map['total_reps'] = Variable<int>(totalReps);
+    map['duration_seconds'] = Variable<int>(durationSeconds);
+    if (!nullToAbsent || formScore != null) {
+      map['form_score'] = Variable<int>(formScore);
+    }
+    return map;
+  }
+
+  ExerciseSessionsCompanion toCompanion(bool nullToAbsent) {
+    return ExerciseSessionsCompanion(
+      id: Value(id),
+      userId: Value(userId),
+      exerciseType: Value(exerciseType),
+      startedAt: Value(startedAt),
+      endedAt: endedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endedAt),
+      totalReps: Value(totalReps),
+      durationSeconds: Value(durationSeconds),
+      formScore: formScore == null && nullToAbsent
+          ? const Value.absent()
+          : Value(formScore),
+    );
+  }
+
+  factory ExerciseSession.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ExerciseSession(
+      id: serializer.fromJson<int>(json['id']),
+      userId: serializer.fromJson<int>(json['userId']),
+      exerciseType: serializer.fromJson<String>(json['exerciseType']),
+      startedAt: serializer.fromJson<String>(json['startedAt']),
+      endedAt: serializer.fromJson<String?>(json['endedAt']),
+      totalReps: serializer.fromJson<int>(json['totalReps']),
+      durationSeconds: serializer.fromJson<int>(json['durationSeconds']),
+      formScore: serializer.fromJson<int?>(json['formScore']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'userId': serializer.toJson<int>(userId),
+      'exerciseType': serializer.toJson<String>(exerciseType),
+      'startedAt': serializer.toJson<String>(startedAt),
+      'endedAt': serializer.toJson<String?>(endedAt),
+      'totalReps': serializer.toJson<int>(totalReps),
+      'durationSeconds': serializer.toJson<int>(durationSeconds),
+      'formScore': serializer.toJson<int?>(formScore),
+    };
+  }
+
+  ExerciseSession copyWith({
+    int? id,
+    int? userId,
+    String? exerciseType,
+    String? startedAt,
+    Value<String?> endedAt = const Value.absent(),
+    int? totalReps,
+    int? durationSeconds,
+    Value<int?> formScore = const Value.absent(),
+  }) => ExerciseSession(
+    id: id ?? this.id,
+    userId: userId ?? this.userId,
+    exerciseType: exerciseType ?? this.exerciseType,
+    startedAt: startedAt ?? this.startedAt,
+    endedAt: endedAt.present ? endedAt.value : this.endedAt,
+    totalReps: totalReps ?? this.totalReps,
+    durationSeconds: durationSeconds ?? this.durationSeconds,
+    formScore: formScore.present ? formScore.value : this.formScore,
+  );
+  ExerciseSession copyWithCompanion(ExerciseSessionsCompanion data) {
+    return ExerciseSession(
+      id: data.id.present ? data.id.value : this.id,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      exerciseType: data.exerciseType.present
+          ? data.exerciseType.value
+          : this.exerciseType,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
+      totalReps: data.totalReps.present ? data.totalReps.value : this.totalReps,
+      durationSeconds: data.durationSeconds.present
+          ? data.durationSeconds.value
+          : this.durationSeconds,
+      formScore: data.formScore.present ? data.formScore.value : this.formScore,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExerciseSession(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('exerciseType: $exerciseType, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('endedAt: $endedAt, ')
+          ..write('totalReps: $totalReps, ')
+          ..write('durationSeconds: $durationSeconds, ')
+          ..write('formScore: $formScore')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    userId,
+    exerciseType,
+    startedAt,
+    endedAt,
+    totalReps,
+    durationSeconds,
+    formScore,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ExerciseSession &&
+          other.id == this.id &&
+          other.userId == this.userId &&
+          other.exerciseType == this.exerciseType &&
+          other.startedAt == this.startedAt &&
+          other.endedAt == this.endedAt &&
+          other.totalReps == this.totalReps &&
+          other.durationSeconds == this.durationSeconds &&
+          other.formScore == this.formScore);
+}
+
+class ExerciseSessionsCompanion extends UpdateCompanion<ExerciseSession> {
+  final Value<int> id;
+  final Value<int> userId;
+  final Value<String> exerciseType;
+  final Value<String> startedAt;
+  final Value<String?> endedAt;
+  final Value<int> totalReps;
+  final Value<int> durationSeconds;
+  final Value<int?> formScore;
+  const ExerciseSessionsCompanion({
+    this.id = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.exerciseType = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.endedAt = const Value.absent(),
+    this.totalReps = const Value.absent(),
+    this.durationSeconds = const Value.absent(),
+    this.formScore = const Value.absent(),
+  });
+  ExerciseSessionsCompanion.insert({
+    this.id = const Value.absent(),
+    required int userId,
+    required String exerciseType,
+    this.startedAt = const Value.absent(),
+    this.endedAt = const Value.absent(),
+    this.totalReps = const Value.absent(),
+    this.durationSeconds = const Value.absent(),
+    this.formScore = const Value.absent(),
+  }) : userId = Value(userId),
+       exerciseType = Value(exerciseType);
+  static Insertable<ExerciseSession> custom({
+    Expression<int>? id,
+    Expression<int>? userId,
+    Expression<String>? exerciseType,
+    Expression<String>? startedAt,
+    Expression<String>? endedAt,
+    Expression<int>? totalReps,
+    Expression<int>? durationSeconds,
+    Expression<int>? formScore,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (userId != null) 'user_id': userId,
+      if (exerciseType != null) 'exercise_type': exerciseType,
+      if (startedAt != null) 'started_at': startedAt,
+      if (endedAt != null) 'ended_at': endedAt,
+      if (totalReps != null) 'total_reps': totalReps,
+      if (durationSeconds != null) 'duration_seconds': durationSeconds,
+      if (formScore != null) 'form_score': formScore,
+    });
+  }
+
+  ExerciseSessionsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? userId,
+    Value<String>? exerciseType,
+    Value<String>? startedAt,
+    Value<String?>? endedAt,
+    Value<int>? totalReps,
+    Value<int>? durationSeconds,
+    Value<int?>? formScore,
+  }) {
+    return ExerciseSessionsCompanion(
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      exerciseType: exerciseType ?? this.exerciseType,
+      startedAt: startedAt ?? this.startedAt,
+      endedAt: endedAt ?? this.endedAt,
+      totalReps: totalReps ?? this.totalReps,
+      durationSeconds: durationSeconds ?? this.durationSeconds,
+      formScore: formScore ?? this.formScore,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<int>(userId.value);
+    }
+    if (exerciseType.present) {
+      map['exercise_type'] = Variable<String>(exerciseType.value);
+    }
+    if (startedAt.present) {
+      map['started_at'] = Variable<String>(startedAt.value);
+    }
+    if (endedAt.present) {
+      map['ended_at'] = Variable<String>(endedAt.value);
+    }
+    if (totalReps.present) {
+      map['total_reps'] = Variable<int>(totalReps.value);
+    }
+    if (durationSeconds.present) {
+      map['duration_seconds'] = Variable<int>(durationSeconds.value);
+    }
+    if (formScore.present) {
+      map['form_score'] = Variable<int>(formScore.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExerciseSessionsCompanion(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('exerciseType: $exerciseType, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('endedAt: $endedAt, ')
+          ..write('totalReps: $totalReps, ')
+          ..write('durationSeconds: $durationSeconds, ')
+          ..write('formScore: $formScore')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ExerciseRepFeedbacksTable extends ExerciseRepFeedbacks
+    with TableInfo<$ExerciseRepFeedbacksTable, ExerciseRepFeedback> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ExerciseRepFeedbacksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<int> sessionId = GeneratedColumn<int>(
+    'session_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _repIndexMeta = const VerificationMeta(
+    'repIndex',
+  );
+  @override
+  late final GeneratedColumn<int> repIndex = GeneratedColumn<int>(
+    'rep_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _feedbackTextMeta = const VerificationMeta(
+    'feedbackText',
+  );
+  @override
+  late final GeneratedColumn<String> feedbackText = GeneratedColumn<String>(
+    'feedback_text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _extraJsonMeta = const VerificationMeta(
+    'extraJson',
+  );
+  @override
+  late final GeneratedColumn<String> extraJson = GeneratedColumn<String>(
+    'extra_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    sessionId,
+    repIndex,
+    feedbackText,
+    extraJson,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'exercise_rep_feedbacks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ExerciseRepFeedback> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sessionIdMeta);
+    }
+    if (data.containsKey('rep_index')) {
+      context.handle(
+        _repIndexMeta,
+        repIndex.isAcceptableOrUnknown(data['rep_index']!, _repIndexMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_repIndexMeta);
+    }
+    if (data.containsKey('feedback_text')) {
+      context.handle(
+        _feedbackTextMeta,
+        feedbackText.isAcceptableOrUnknown(
+          data['feedback_text']!,
+          _feedbackTextMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_feedbackTextMeta);
+    }
+    if (data.containsKey('extra_json')) {
+      context.handle(
+        _extraJsonMeta,
+        extraJson.isAcceptableOrUnknown(data['extra_json']!, _extraJsonMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ExerciseRepFeedback map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ExerciseRepFeedback(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}session_id'],
+      )!,
+      repIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rep_index'],
+      )!,
+      feedbackText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}feedback_text'],
+      )!,
+      extraJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}extra_json'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ExerciseRepFeedbacksTable createAlias(String alias) {
+    return $ExerciseRepFeedbacksTable(attachedDatabase, alias);
+  }
+}
+
+class ExerciseRepFeedback extends DataClass
+    implements Insertable<ExerciseRepFeedback> {
+  final int id;
+  final int sessionId;
+  final int repIndex;
+  final String feedbackText;
+  final String? extraJson;
+  final DateTime createdAt;
+  const ExerciseRepFeedback({
+    required this.id,
+    required this.sessionId,
+    required this.repIndex,
+    required this.feedbackText,
+    this.extraJson,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['session_id'] = Variable<int>(sessionId);
+    map['rep_index'] = Variable<int>(repIndex);
+    map['feedback_text'] = Variable<String>(feedbackText);
+    if (!nullToAbsent || extraJson != null) {
+      map['extra_json'] = Variable<String>(extraJson);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  ExerciseRepFeedbacksCompanion toCompanion(bool nullToAbsent) {
+    return ExerciseRepFeedbacksCompanion(
+      id: Value(id),
+      sessionId: Value(sessionId),
+      repIndex: Value(repIndex),
+      feedbackText: Value(feedbackText),
+      extraJson: extraJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(extraJson),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory ExerciseRepFeedback.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ExerciseRepFeedback(
+      id: serializer.fromJson<int>(json['id']),
+      sessionId: serializer.fromJson<int>(json['sessionId']),
+      repIndex: serializer.fromJson<int>(json['repIndex']),
+      feedbackText: serializer.fromJson<String>(json['feedbackText']),
+      extraJson: serializer.fromJson<String?>(json['extraJson']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'sessionId': serializer.toJson<int>(sessionId),
+      'repIndex': serializer.toJson<int>(repIndex),
+      'feedbackText': serializer.toJson<String>(feedbackText),
+      'extraJson': serializer.toJson<String?>(extraJson),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  ExerciseRepFeedback copyWith({
+    int? id,
+    int? sessionId,
+    int? repIndex,
+    String? feedbackText,
+    Value<String?> extraJson = const Value.absent(),
+    DateTime? createdAt,
+  }) => ExerciseRepFeedback(
+    id: id ?? this.id,
+    sessionId: sessionId ?? this.sessionId,
+    repIndex: repIndex ?? this.repIndex,
+    feedbackText: feedbackText ?? this.feedbackText,
+    extraJson: extraJson.present ? extraJson.value : this.extraJson,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  ExerciseRepFeedback copyWithCompanion(ExerciseRepFeedbacksCompanion data) {
+    return ExerciseRepFeedback(
+      id: data.id.present ? data.id.value : this.id,
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      repIndex: data.repIndex.present ? data.repIndex.value : this.repIndex,
+      feedbackText: data.feedbackText.present
+          ? data.feedbackText.value
+          : this.feedbackText,
+      extraJson: data.extraJson.present ? data.extraJson.value : this.extraJson,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExerciseRepFeedback(')
+          ..write('id: $id, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('repIndex: $repIndex, ')
+          ..write('feedbackText: $feedbackText, ')
+          ..write('extraJson: $extraJson, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, sessionId, repIndex, feedbackText, extraJson, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ExerciseRepFeedback &&
+          other.id == this.id &&
+          other.sessionId == this.sessionId &&
+          other.repIndex == this.repIndex &&
+          other.feedbackText == this.feedbackText &&
+          other.extraJson == this.extraJson &&
+          other.createdAt == this.createdAt);
+}
+
+class ExerciseRepFeedbacksCompanion
+    extends UpdateCompanion<ExerciseRepFeedback> {
+  final Value<int> id;
+  final Value<int> sessionId;
+  final Value<int> repIndex;
+  final Value<String> feedbackText;
+  final Value<String?> extraJson;
+  final Value<DateTime> createdAt;
+  const ExerciseRepFeedbacksCompanion({
+    this.id = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    this.repIndex = const Value.absent(),
+    this.feedbackText = const Value.absent(),
+    this.extraJson = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  ExerciseRepFeedbacksCompanion.insert({
+    this.id = const Value.absent(),
+    required int sessionId,
+    required int repIndex,
+    required String feedbackText,
+    this.extraJson = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : sessionId = Value(sessionId),
+       repIndex = Value(repIndex),
+       feedbackText = Value(feedbackText);
+  static Insertable<ExerciseRepFeedback> custom({
+    Expression<int>? id,
+    Expression<int>? sessionId,
+    Expression<int>? repIndex,
+    Expression<String>? feedbackText,
+    Expression<String>? extraJson,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (sessionId != null) 'session_id': sessionId,
+      if (repIndex != null) 'rep_index': repIndex,
+      if (feedbackText != null) 'feedback_text': feedbackText,
+      if (extraJson != null) 'extra_json': extraJson,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  ExerciseRepFeedbacksCompanion copyWith({
+    Value<int>? id,
+    Value<int>? sessionId,
+    Value<int>? repIndex,
+    Value<String>? feedbackText,
+    Value<String?>? extraJson,
+    Value<DateTime>? createdAt,
+  }) {
+    return ExerciseRepFeedbacksCompanion(
+      id: id ?? this.id,
+      sessionId: sessionId ?? this.sessionId,
+      repIndex: repIndex ?? this.repIndex,
+      feedbackText: feedbackText ?? this.feedbackText,
+      extraJson: extraJson ?? this.extraJson,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (sessionId.present) {
+      map['session_id'] = Variable<int>(sessionId.value);
+    }
+    if (repIndex.present) {
+      map['rep_index'] = Variable<int>(repIndex.value);
+    }
+    if (feedbackText.present) {
+      map['feedback_text'] = Variable<String>(feedbackText.value);
+    }
+    if (extraJson.present) {
+      map['extra_json'] = Variable<String>(extraJson.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExerciseRepFeedbacksCompanion(')
+          ..write('id: $id, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('repIndex: $repIndex, ')
+          ..write('feedbackText: $feedbackText, ')
+          ..write('extraJson: $extraJson, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2075,6 +2987,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ZenBalancesTable zenBalances = $ZenBalancesTable(this);
   late final $WalletTransactionsTable walletTransactions =
       $WalletTransactionsTable(this);
+  late final $ExerciseSessionsTable exerciseSessions = $ExerciseSessionsTable(
+    this,
+  );
+  late final $ExerciseRepFeedbacksTable exerciseRepFeedbacks =
+      $ExerciseRepFeedbacksTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2085,6 +3002,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     fitnessChallenges,
     zenBalances,
     walletTransactions,
+    exerciseSessions,
+    exerciseRepFeedbacks,
   ];
 }
 
@@ -3195,6 +4114,498 @@ typedef $$WalletTransactionsTableProcessedTableManager =
       WalletTransaction,
       PrefetchHooks Function()
     >;
+typedef $$ExerciseSessionsTableCreateCompanionBuilder =
+    ExerciseSessionsCompanion Function({
+      Value<int> id,
+      required int userId,
+      required String exerciseType,
+      Value<String> startedAt,
+      Value<String?> endedAt,
+      Value<int> totalReps,
+      Value<int> durationSeconds,
+      Value<int?> formScore,
+    });
+typedef $$ExerciseSessionsTableUpdateCompanionBuilder =
+    ExerciseSessionsCompanion Function({
+      Value<int> id,
+      Value<int> userId,
+      Value<String> exerciseType,
+      Value<String> startedAt,
+      Value<String?> endedAt,
+      Value<int> totalReps,
+      Value<int> durationSeconds,
+      Value<int?> formScore,
+    });
+
+class $$ExerciseSessionsTableFilterComposer
+    extends Composer<_$AppDatabase, $ExerciseSessionsTable> {
+  $$ExerciseSessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get exerciseType => $composableBuilder(
+    column: $table.exerciseType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalReps => $composableBuilder(
+    column: $table.totalReps,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get durationSeconds => $composableBuilder(
+    column: $table.durationSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get formScore => $composableBuilder(
+    column: $table.formScore,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ExerciseSessionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ExerciseSessionsTable> {
+  $$ExerciseSessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get exerciseType => $composableBuilder(
+    column: $table.exerciseType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get totalReps => $composableBuilder(
+    column: $table.totalReps,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get durationSeconds => $composableBuilder(
+    column: $table.durationSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get formScore => $composableBuilder(
+    column: $table.formScore,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ExerciseSessionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ExerciseSessionsTable> {
+  $$ExerciseSessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get exerciseType => $composableBuilder(
+    column: $table.exerciseType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get endedAt =>
+      $composableBuilder(column: $table.endedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get totalReps =>
+      $composableBuilder(column: $table.totalReps, builder: (column) => column);
+
+  GeneratedColumn<int> get durationSeconds => $composableBuilder(
+    column: $table.durationSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get formScore =>
+      $composableBuilder(column: $table.formScore, builder: (column) => column);
+}
+
+class $$ExerciseSessionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ExerciseSessionsTable,
+          ExerciseSession,
+          $$ExerciseSessionsTableFilterComposer,
+          $$ExerciseSessionsTableOrderingComposer,
+          $$ExerciseSessionsTableAnnotationComposer,
+          $$ExerciseSessionsTableCreateCompanionBuilder,
+          $$ExerciseSessionsTableUpdateCompanionBuilder,
+          (
+            ExerciseSession,
+            BaseReferences<
+              _$AppDatabase,
+              $ExerciseSessionsTable,
+              ExerciseSession
+            >,
+          ),
+          ExerciseSession,
+          PrefetchHooks Function()
+        > {
+  $$ExerciseSessionsTableTableManager(
+    _$AppDatabase db,
+    $ExerciseSessionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ExerciseSessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ExerciseSessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ExerciseSessionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> userId = const Value.absent(),
+                Value<String> exerciseType = const Value.absent(),
+                Value<String> startedAt = const Value.absent(),
+                Value<String?> endedAt = const Value.absent(),
+                Value<int> totalReps = const Value.absent(),
+                Value<int> durationSeconds = const Value.absent(),
+                Value<int?> formScore = const Value.absent(),
+              }) => ExerciseSessionsCompanion(
+                id: id,
+                userId: userId,
+                exerciseType: exerciseType,
+                startedAt: startedAt,
+                endedAt: endedAt,
+                totalReps: totalReps,
+                durationSeconds: durationSeconds,
+                formScore: formScore,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int userId,
+                required String exerciseType,
+                Value<String> startedAt = const Value.absent(),
+                Value<String?> endedAt = const Value.absent(),
+                Value<int> totalReps = const Value.absent(),
+                Value<int> durationSeconds = const Value.absent(),
+                Value<int?> formScore = const Value.absent(),
+              }) => ExerciseSessionsCompanion.insert(
+                id: id,
+                userId: userId,
+                exerciseType: exerciseType,
+                startedAt: startedAt,
+                endedAt: endedAt,
+                totalReps: totalReps,
+                durationSeconds: durationSeconds,
+                formScore: formScore,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ExerciseSessionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ExerciseSessionsTable,
+      ExerciseSession,
+      $$ExerciseSessionsTableFilterComposer,
+      $$ExerciseSessionsTableOrderingComposer,
+      $$ExerciseSessionsTableAnnotationComposer,
+      $$ExerciseSessionsTableCreateCompanionBuilder,
+      $$ExerciseSessionsTableUpdateCompanionBuilder,
+      (
+        ExerciseSession,
+        BaseReferences<_$AppDatabase, $ExerciseSessionsTable, ExerciseSession>,
+      ),
+      ExerciseSession,
+      PrefetchHooks Function()
+    >;
+typedef $$ExerciseRepFeedbacksTableCreateCompanionBuilder =
+    ExerciseRepFeedbacksCompanion Function({
+      Value<int> id,
+      required int sessionId,
+      required int repIndex,
+      required String feedbackText,
+      Value<String?> extraJson,
+      Value<DateTime> createdAt,
+    });
+typedef $$ExerciseRepFeedbacksTableUpdateCompanionBuilder =
+    ExerciseRepFeedbacksCompanion Function({
+      Value<int> id,
+      Value<int> sessionId,
+      Value<int> repIndex,
+      Value<String> feedbackText,
+      Value<String?> extraJson,
+      Value<DateTime> createdAt,
+    });
+
+class $$ExerciseRepFeedbacksTableFilterComposer
+    extends Composer<_$AppDatabase, $ExerciseRepFeedbacksTable> {
+  $$ExerciseRepFeedbacksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get repIndex => $composableBuilder(
+    column: $table.repIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get feedbackText => $composableBuilder(
+    column: $table.feedbackText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get extraJson => $composableBuilder(
+    column: $table.extraJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ExerciseRepFeedbacksTableOrderingComposer
+    extends Composer<_$AppDatabase, $ExerciseRepFeedbacksTable> {
+  $$ExerciseRepFeedbacksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get repIndex => $composableBuilder(
+    column: $table.repIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get feedbackText => $composableBuilder(
+    column: $table.feedbackText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get extraJson => $composableBuilder(
+    column: $table.extraJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ExerciseRepFeedbacksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ExerciseRepFeedbacksTable> {
+  $$ExerciseRepFeedbacksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get sessionId =>
+      $composableBuilder(column: $table.sessionId, builder: (column) => column);
+
+  GeneratedColumn<int> get repIndex =>
+      $composableBuilder(column: $table.repIndex, builder: (column) => column);
+
+  GeneratedColumn<String> get feedbackText => $composableBuilder(
+    column: $table.feedbackText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get extraJson =>
+      $composableBuilder(column: $table.extraJson, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$ExerciseRepFeedbacksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ExerciseRepFeedbacksTable,
+          ExerciseRepFeedback,
+          $$ExerciseRepFeedbacksTableFilterComposer,
+          $$ExerciseRepFeedbacksTableOrderingComposer,
+          $$ExerciseRepFeedbacksTableAnnotationComposer,
+          $$ExerciseRepFeedbacksTableCreateCompanionBuilder,
+          $$ExerciseRepFeedbacksTableUpdateCompanionBuilder,
+          (
+            ExerciseRepFeedback,
+            BaseReferences<
+              _$AppDatabase,
+              $ExerciseRepFeedbacksTable,
+              ExerciseRepFeedback
+            >,
+          ),
+          ExerciseRepFeedback,
+          PrefetchHooks Function()
+        > {
+  $$ExerciseRepFeedbacksTableTableManager(
+    _$AppDatabase db,
+    $ExerciseRepFeedbacksTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ExerciseRepFeedbacksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ExerciseRepFeedbacksTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$ExerciseRepFeedbacksTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> sessionId = const Value.absent(),
+                Value<int> repIndex = const Value.absent(),
+                Value<String> feedbackText = const Value.absent(),
+                Value<String?> extraJson = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => ExerciseRepFeedbacksCompanion(
+                id: id,
+                sessionId: sessionId,
+                repIndex: repIndex,
+                feedbackText: feedbackText,
+                extraJson: extraJson,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int sessionId,
+                required int repIndex,
+                required String feedbackText,
+                Value<String?> extraJson = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => ExerciseRepFeedbacksCompanion.insert(
+                id: id,
+                sessionId: sessionId,
+                repIndex: repIndex,
+                feedbackText: feedbackText,
+                extraJson: extraJson,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ExerciseRepFeedbacksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ExerciseRepFeedbacksTable,
+      ExerciseRepFeedback,
+      $$ExerciseRepFeedbacksTableFilterComposer,
+      $$ExerciseRepFeedbacksTableOrderingComposer,
+      $$ExerciseRepFeedbacksTableAnnotationComposer,
+      $$ExerciseRepFeedbacksTableCreateCompanionBuilder,
+      $$ExerciseRepFeedbacksTableUpdateCompanionBuilder,
+      (
+        ExerciseRepFeedback,
+        BaseReferences<
+          _$AppDatabase,
+          $ExerciseRepFeedbacksTable,
+          ExerciseRepFeedback
+        >,
+      ),
+      ExerciseRepFeedback,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3209,4 +4620,8 @@ class $AppDatabaseManager {
       $$ZenBalancesTableTableManager(_db, _db.zenBalances);
   $$WalletTransactionsTableTableManager get walletTransactions =>
       $$WalletTransactionsTableTableManager(_db, _db.walletTransactions);
+  $$ExerciseSessionsTableTableManager get exerciseSessions =>
+      $$ExerciseSessionsTableTableManager(_db, _db.exerciseSessions);
+  $$ExerciseRepFeedbacksTableTableManager get exerciseRepFeedbacks =>
+      $$ExerciseRepFeedbacksTableTableManager(_db, _db.exerciseRepFeedbacks);
 }

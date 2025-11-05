@@ -19,6 +19,11 @@ import '../services/exercise_feedback_service.dart';
 import '../services/exercise_api_service.dart';
 import '../widgets/desktop_split_view.dart';
 import '../services/python_runner.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart' as p;
+import '../services/db/app_database.dart';
+import '../providers/auth_provider.dart';
+import 'package:provider/provider.dart';
 
 enum ExerciseType { squats, pushups, jumpingJacks, yoga }
 
@@ -1155,10 +1160,19 @@ class _LiveExerciseScreenState extends State<LiveExerciseScreen> {
     }
 
     // Attempt to start using system Python. Users with venv can adjust PATH.
+    // Build env so Python writes to the same SQLite file and user id
+    final docs = await getApplicationDocumentsDirectory();
+    final dbPath = p.join(docs.path, 'fitness_app.sqlite');
+    final userId = context.read<AuthProvider>().currentUser?.id ?? 1;
+
     final process = await PythonRunner.runExerciseScript(
       pythonExePath: 'python',
       projectRoot: projectRoot,
       trainerVideoPath: trainerPath,
+      env: {
+        'FITNESS_DB_PATH': dbPath,
+        'FITNESS_USER_ID': userId.toString(),
+      },
     );
 
     if (process == null) {

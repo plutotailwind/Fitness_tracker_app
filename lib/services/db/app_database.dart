@@ -65,12 +65,33 @@ class WalletTransactions extends Table {
   DateTimeColumn get timestamp => dateTime().withDefault(currentDateAndTime)();
 }
 
-@DriftDatabase(tables: [Users, FitnessGoals, FitnessChallenges, ZenBalances, WalletTransactions])
+class ExerciseSessions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer()();
+  TextColumn get exerciseType => text()();
+  // Store timestamps as TEXT to be compatible with external Python writer
+  TextColumn get startedAt => text().withDefault(const Constant(''))();
+  TextColumn get endedAt => text().nullable()();
+  IntColumn get totalReps => integer().withDefault(const Constant(0))();
+  IntColumn get durationSeconds => integer().withDefault(const Constant(0))();
+  IntColumn get formScore => integer().nullable()();
+}
+
+class ExerciseRepFeedbacks extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get sessionId => integer()();
+  IntColumn get repIndex => integer()();
+  TextColumn get feedbackText => text()();
+  TextColumn get extraJson => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+@DriftDatabase(tables: [Users, FitnessGoals, FitnessChallenges, ZenBalances, WalletTransactions, ExerciseSessions, ExerciseRepFeedbacks])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -85,6 +106,35 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(fitnessChallenges);
         await m.createTable(zenBalances);
         await m.createTable(walletTransactions);
+      }
+      if (from < 4) {
+        await m.createTable(exerciseSessions);
+        await m.createTable(exerciseRepFeedbacks);
+      }
+      if (from < 5) {
+        // Migrate exercise_sessions to TEXT timestamps for Python compatibility
+        await customStatement('''
+          CREATE TABLE IF NOT EXISTS exercise_sessions_mig (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            exercise_type TEXT NOT NULL,
+            started_at TEXT DEFAULT '',
+            ended_at TEXT,
+            total_reps INTEGER DEFAULT 0,
+            duration_seconds INTEGER DEFAULT 0,
+            form_score INTEGER
+          );
+        ''');
+        // Copy over if old table exists
+        await customStatement('''
+          INSERT INTO exercise_sessions_mig (id, user_id, exercise_type, started_at, ended_at, total_reps, duration_seconds, form_score)
+          SELECT id, user_id, exercise_type,
+                 CAST(started_at AS TEXT), CAST(ended_at AS TEXT),
+                 total_reps, duration_seconds, form_score
+          FROM exercise_sessions;
+        ''');
+        await customStatement('DROP TABLE exercise_sessions;');
+        await customStatement('ALTER TABLE exercise_sessions_mig RENAME TO exercise_sessions;');
       }
     },
   );
@@ -213,6 +263,46 @@ class AppDatabase extends _$AppDatabase {
     return (select(fitnessChallenges)
           ..where((c) => c.userId.equals(userId))
           ..orderBy([(c) => OrderingTerm.desc(c.startDate)]))
+        .get();
+  }
+
+  // Exercise sessions & feedback
+  Future<int> startExerciseSession({required int userId, required String exerciseType}) async {
+    return into(exerciseSessions).insert(ExerciseSessionsCompanion.insert(
+      userId: userId,
+      exerciseType: exerciseType,
+    ));
+  }
+
+  Future<void> endExerciseSession({required int sessionId, int? totalReps, int? durationSeconds, int? formScore}) async {
+    await (update(exerciseSessions)..where((s) => s.id.equals(sessionId))).write(ExerciseSessionsCompanion(
+      endedAt: Value(DateTime.now().toIso8601String()),
+      totalReps: totalReps != null ? Value(totalReps) : const Value.absent(),
+      durationSeconds: durationSeconds != null ? Value(durationSeconds) : const Value.absent(),
+      formScore: formScore != null ? Value(formScore) : const Value.absent(),
+    ));
+  }
+
+  Future<int> addRepFeedback({required int sessionId, required int repIndex, required String feedbackText, String? extraJson}) {
+    return into(exerciseRepFeedbacks).insert(ExerciseRepFeedbacksCompanion.insert(
+      sessionId: sessionId,
+      repIndex: repIndex,
+      feedbackText: feedbackText,
+      extraJson: extraJson != null ? Value(extraJson) : const Value.absent(),
+    ));
+  }
+
+  Future<List<ExerciseSession>> listSessionsForUser(int userId) {
+    return (select(exerciseSessions)
+          ..where((s) => s.userId.equals(userId))
+          ..orderBy([(s) => OrderingTerm.desc(s.startedAt)]))
+        .get();
+  }
+
+  Future<List<ExerciseRepFeedback>> listRepFeedbacks(int sessionId) {
+    return (select(exerciseRepFeedbacks)
+          ..where((r) => r.sessionId.equals(sessionId))
+          ..orderBy([(r) => OrderingTerm.asc(r.repIndex)]))
         .get();
   }
 }

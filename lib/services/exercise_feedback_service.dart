@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'exercise_api_service.dart';
+import '../services/db/app_database.dart';
 
 /// High-level service for exercise feedback that provides a simplified interface
 /// for the existing fitness tracker app to interact with the API
@@ -12,6 +13,12 @@ class ExerciseFeedbackService {
   Timer? _pollingTimer;
   StreamController<SessionStatus>? _statusController;
   StreamController<AnalysisResult>? _analysisController;
+
+  // Optional local DB persistence
+  AppDatabase? _db;
+  int? _dbUserId;
+  int? _dbSessionId;
+  int _repCounter = 0;
 
   /// Stream of session status updates
   Stream<SessionStatus> get statusStream => _statusController?.stream ?? const Stream.empty();
@@ -72,6 +79,13 @@ class ExerciseFeedbackService {
         _startStatusPolling();
         
         print('Exercise session started: $_currentSessionId');
+        // If DB persistence registered, create a local session row
+        if (_db != null && _dbUserId != null) {
+          try {
+            _dbSessionId = await _db!.startExerciseSession(userId: _dbUserId!, exerciseType: 'live');
+            _repCounter = 0;
+          } catch (_) {}
+        }
         return true;
       } else {
         print('Failed to start session: ${response.error}');
@@ -103,6 +117,21 @@ class ExerciseFeedbackService {
       if (response.isSuccess && response.data != null) {
         // Emit analysis result to stream
         _analysisController?.add(response.data!);
+        // Persist rep-level feedback if provided and a rep is detected
+        if (_db != null && _dbSessionId != null) {
+          final fb = response.data!.feedback.trim();
+          if (fb.isNotEmpty && (response.data!.repDetected)) {
+            _repCounter += 1;
+            try {
+              await _db!.addRepFeedback(
+                sessionId: _dbSessionId!,
+                repIndex: _repCounter,
+                feedbackText: fb,
+                extraJson: null,
+              );
+            } catch (_) {}
+          }
+        }
         return response.data;
       } else {
         print('Pose analysis failed: ${response.error}');
@@ -188,6 +217,17 @@ class ExerciseFeedbackService {
       
       if (response.isSuccess && response.data != null) {
         print('Exercise session ended: ${response.data!.sessionId}');
+        // Finalize local session
+        if (_db != null && _dbSessionId != null) {
+          try {
+            await _db!.endExerciseSession(
+              sessionId: _dbSessionId!,
+              totalReps: _repCounter,
+              durationSeconds: null,
+              formScore: null,
+            );
+          } catch (_) {}
+        }
         return response.data;
       } else {
         print('Failed to end session: ${response.error}');
@@ -250,11 +290,19 @@ class ExerciseFeedbackService {
     _analysisController?.close();
     _statusController = null;
     _analysisController = null;
+    _dbSessionId = null;
+    _repCounter = 0;
   }
 
   /// Dispose of the service
   void dispose() {
     _cleanupSession();
+  }
+
+  // Call before starting session to enable DB persistence
+  void registerLocalPersistence({required AppDatabase db, required int userId}) {
+    _db = db;
+    _dbUserId = userId;
   }
 }
 

@@ -6,6 +6,7 @@ class PythonRunner {
     required String pythonExePath, // pass '' to auto-detect
     required String projectRoot,
     required String trainerVideoPath,
+    Map<String, String>? env,
   }) async {
     try {
       final scriptPath = PathHelper.join(projectRoot, 'Fitness_tracker', 'exercise.py');
@@ -42,11 +43,16 @@ class PythonRunner {
         trainerVideoPath,
       ];
 
+      final mergedEnv = <String, String>{}
+        ..addAll(Platform.environment)
+        ..addAll(env ?? const {});
+
       final process = await Process.start(
         python,
         args,
         workingDirectory: PathHelper.join(projectRoot, 'Fitness_tracker'),
         mode: ProcessStartMode.normal,
+        environment: mergedEnv,
       );
 
       // Stream stdout / stderr to Flutter console

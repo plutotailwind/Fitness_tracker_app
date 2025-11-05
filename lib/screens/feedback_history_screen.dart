@@ -1,6 +1,7 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:provider/provider.dart';
+import '../providers/auth_provider.dart';
+import '../services/db/app_database.dart';
 
 class FeedbackHistoryScreen extends StatefulWidget {
   const FeedbackHistoryScreen({super.key});
@@ -10,8 +11,9 @@ class FeedbackHistoryScreen extends StatefulWidget {
 }
 
 class _FeedbackHistoryScreenState extends State<FeedbackHistoryScreen> {
-  List<Map<String, dynamic>> _entries = [];
   bool _loading = true;
+  List<ExerciseSession> _sessions = const [];
+  Map<int, List<ExerciseRepFeedback>> _sessionIdToReps = {};
 
   @override
   void initState() {
@@ -21,24 +23,31 @@ class _FeedbackHistoryScreenState extends State<FeedbackHistoryScreen> {
 
   Future<void> _load() async {
     setState(() => _loading = true);
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getStringList('exercise_feedback_history') ?? [];
-    final parsed = <Map<String, dynamic>>[];
-    for (final s in raw) {
-      try {
-        parsed.add(Map<String, dynamic>.from(jsonDecode(s)));
-      } catch (_) {}
+    final auth = context.read<AuthProvider>();
+    final db = context.read<AppDatabase>();
+    final user = auth.currentUser;
+    if (user == null) {
+      setState(() {
+        _sessions = const [];
+        _sessionIdToReps = {};
+        _loading = false;
+      });
+      return;
+    }
+    final sessions = await db.listSessionsForUser(user.id);
+    final map = <int, List<ExerciseRepFeedback>>{};
+    for (final s in sessions) {
+      map[s.id] = await db.listRepFeedbacks(s.id);
     }
     setState(() {
-      _entries = parsed;
+      _sessions = sessions;
+      _sessionIdToReps = map;
       _loading = false;
     });
   }
 
   Future<void> _clearAll() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('exercise_feedback_history');
-    await _load();
+    // Optional: implement deletion in DB if needed in future
   }
 
   @override
@@ -50,7 +59,7 @@ class _FeedbackHistoryScreenState extends State<FeedbackHistoryScreen> {
         foregroundColor: Colors.white,
         actions: [
           IconButton(
-            onPressed: _entries.isEmpty || _loading ? null : _clearAll,
+            onPressed: _sessions.isEmpty || _loading ? null : _clearAll,
             icon: const Icon(Icons.delete_outline),
             tooltip: 'Clear all',
           ),
@@ -63,15 +72,15 @@ class _FeedbackHistoryScreenState extends State<FeedbackHistoryScreen> {
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : _entries.isEmpty
+          : _sessions.isEmpty
               ? const _EmptyState()
               : ListView.separated(
                   padding: const EdgeInsets.all(16),
-                  itemCount: _entries.length,
+                  itemCount: _sessions.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
-                    final e = _entries[index];
-                    final tips = (e['tips'] as List?)?.cast<String>() ?? const [];
+                    final s = _sessions[index];
+                    final reps = _sessionIdToReps[s.id] ?? const [];
                     return Container(
                       decoration: BoxDecoration(
                         color: Colors.white,
@@ -86,9 +95,9 @@ class _FeedbackHistoryScreenState extends State<FeedbackHistoryScreen> {
                             children: [
                               const Icon(Icons.fitness_center, size: 18),
                               const SizedBox(width: 6),
-                              Text((e['exercise'] ?? '').toString()),
+                              Text(s.exerciseType.toUpperCase()),
                               const Spacer(),
-                              Text('Form ${(e['formScore'] ?? 0).toString()}%'),
+                              if (s.formScore != null) Text('Form ${s.formScore}%'),
                             ],
                           ),
                           const SizedBox(height: 4),
@@ -96,25 +105,55 @@ class _FeedbackHistoryScreenState extends State<FeedbackHistoryScreen> {
                             children: [
                               const Icon(Icons.timer, size: 16, color: Colors.black54),
                               const SizedBox(width: 4),
-                              Text('${e['durationSeconds'] ?? 0}s', style: const TextStyle(color: Colors.black54)),
+                              Text('${s.durationSeconds}s', style: const TextStyle(color: Colors.black54)),
                               const SizedBox(width: 12),
                               const Icon(Icons.repeat, size: 16, color: Colors.black54),
                               const SizedBox(width: 4),
-                              Text('${e['reps'] ?? 0}', style: const TextStyle(color: Colors.black54)),
+                              Text('${(s.totalReps == 0 ? (_sessionIdToReps[s.id]?.length ?? 0) : s.totalReps)}', style: const TextStyle(color: Colors.black54)),
                             ],
                           ),
                           const SizedBox(height: 8),
-                          if (tips.isNotEmpty) const Text('Key tips:'),
-                          for (final t in tips.take(5)) Text('• $t'),
+                          if (reps.isNotEmpty) const Text('Rep feedback:'),
+                          for (final r in reps)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 2),
+                              child: Row(
+                                children: [
+                                  Expanded(child: Text('Rep ${r.repIndex}: ${r.feedbackText}')),
+                                  if ((r.extraJson ?? '').contains('score'))
+                                    Text(
+                                      'Score: ' +
+                                          (() {
+                                            try {
+                                              final s = (r.extraJson ?? '').replaceAll('"', '"');
+                                              // naive extract number
+                                              final idx = s.indexOf('score');
+                                              if (idx >= 0) {
+                                                final sub = s.substring(idx);
+                                                final num = RegExp(r"[-+]?[0-9]*\.?[0-9]+")
+                                                    .firstMatch(sub)
+                                                    ?.group(0);
+                                                return (num ?? '').toString();
+                                              }
+                                            } catch (_) {}
+                                            return '';
+                                          }()),
+                                      style: const TextStyle(color: Colors.black54),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          if (reps.isEmpty) const Text('No rep feedback captured'),
                           const SizedBox(height: 6),
                           Text(
-                            'Started: ${(e['startedAt'] ?? '').toString()}',
+                            'Started: ${s.startedAt}',
                             style: const TextStyle(fontSize: 12, color: Colors.black45),
                           ),
-                          Text(
-                            'Saved: ${(e['savedAt'] ?? '').toString()}',
-                            style: const TextStyle(fontSize: 12, color: Colors.black45),
-                          ),
+                          if (s.endedAt != null)
+                            Text(
+                              'Ended: ${s.endedAt}',
+                              style: const TextStyle(fontSize: 12, color: Colors.black45),
+                            ),
                         ],
                       ),
                     );

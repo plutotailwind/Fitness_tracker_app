@@ -6,6 +6,9 @@ from collections import deque
 import cv2
 import mediapipe as mp
 import numpy as np
+import os
+import sqlite3
+from datetime import datetime
 import torch
 from ui_priority import show_priority_ui, show_setup_ui, build_weights_from_priority
 from scoring import (
@@ -146,6 +149,86 @@ def run_live_session(trainer_video_path, device='cpu', hidden=64, priority=None,
     if len(trainer_seq) == 0:
         print("[ERROR] Could not extract trainer landmarks.")
         return
+
+    # ---- DB setup for session persistence ----
+    def _db_path():
+        p = os.environ.get('FITNESS_DB_PATH')
+        if p:
+            return p
+        home = os.path.expanduser('~')
+        return os.path.join(home, 'OneDrive', 'Documents', 'fitness_app.sqlite')
+
+    def _db_init(conn):
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS exercise_sessions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                exercise_type TEXT NOT NULL,
+                started_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                ended_at TEXT,
+                total_reps INTEGER DEFAULT 0,
+                duration_seconds INTEGER DEFAULT 0,
+                form_score INTEGER
+            )
+            """
+        )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS exercise_rep_feedbacks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                session_id INTEGER NOT NULL,
+                rep_index INTEGER NOT NULL,
+                feedback_text TEXT NOT NULL,
+                extra_json TEXT,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP
+            )
+            """
+        )
+        conn.commit()
+
+    def _db_start_session(conn, user_id, exercise_type):
+        cur = conn.cursor()
+        cur.execute(
+            "INSERT INTO exercise_sessions (user_id, exercise_type, started_at) VALUES (?, ?, ?)",
+            (user_id, exercise_type, datetime.utcnow().isoformat()),
+        )
+        conn.commit()
+        return cur.lastrowid
+
+    def _db_add_rep(conn, session_id, rep_idx, feedback_text, score_val=None):
+        extra = None
+        if score_val is not None:
+            extra = '{"score": %s}' % (float(score_val))
+        conn.execute(
+            "INSERT INTO exercise_rep_feedbacks (session_id, rep_index, feedback_text, extra_json) VALUES (?, ?, ?, ?)",
+            (session_id, rep_idx, feedback_text, extra),
+        )
+        conn.commit()
+
+    def _db_end_session(conn, session_id, total_reps):
+        conn.execute(
+            "UPDATE exercise_sessions SET ended_at = ?, total_reps = ? WHERE id = ?",
+            (datetime.utcnow().isoformat(), int(total_reps), session_id),
+        )
+        conn.commit()
+
+    _conn = None
+    _session_db_id = None
+    _rep_db_counter = 0
+    try:
+        _conn = sqlite3.connect(_db_path())
+        _db_init(_conn)
+        user_id_env = os.environ.get('FITNESS_USER_ID')
+        try:
+            _user_id_for_db = int(user_id_env) if user_id_env else 1
+        except Exception:
+            _user_id_for_db = 1
+        ex_type = 'live'
+        _session_db_id = _db_start_session(_conn, _user_id_for_db, ex_type)
+        print(f"[DB] Started exercise_session id={_session_db_id}")
+    except Exception as _dbe:
+        print(f"[WARN] DB init failed: {_dbe}")
 
     # Choose angle channel for rep detection from trainer
     trainer_angles = []
@@ -460,6 +543,13 @@ def run_live_session(trainer_video_path, device='cpu', hidden=64, priority=None,
                     current_feedback = feedback
                     feedback_display_time = time.time()
                     print(f"[FEEDBACK] {feedback}")
+                    # Persist feedback and score per rep
+                    try:
+                        if _conn is not None and _session_db_id is not None:
+                            _rep_db_counter += 1
+                            _db_add_rep(_conn, _session_db_id, _rep_db_counter, feedback, final_score)
+                    except Exception as _dbe:
+                        print(f"[WARN] Failed to write feedback to DB: {_dbe}")
                 
                 loop_pending = False
             
@@ -557,6 +647,19 @@ def run_live_session(trainer_video_path, device='cpu', hidden=64, priority=None,
         # Show summary window
         print("\n[INFO] Opening summary window...")
         show_exercise_summary(rep_scores)
+
+    # Finalize DB session
+    try:
+        if _conn is not None and _session_db_id is not None:
+            _db_end_session(_conn, _session_db_id, len(rep_scores))
+    except Exception as _dbe:
+        print(f"[WARN] Failed to finalize DB session: {_dbe}")
+    finally:
+        try:
+            if _conn is not None:
+                _conn.close()
+        except Exception:
+            pass
 
 # UI helpers moved to ui_priority.py
 
