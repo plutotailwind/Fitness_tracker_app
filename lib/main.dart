@@ -13,7 +13,7 @@ import 'screens/login_screen.dart';
 import 'screens/additional_info_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/home_screen.dart'; // You already had this
-
+import 'screens/live_exercise_screen.dart';
 void main() {
   runApp(const MyApp());
 }
@@ -56,7 +56,7 @@ class MyApp extends StatelessWidget {
         themeMode: themeProv.mode,
 
         // Start with signup page for now
-        initialRoute: '/signup',
+        initialRoute: '/login',
 
         // Define routes for the app
         routes: {
@@ -65,6 +65,7 @@ class MyApp extends StatelessWidget {
           '/additional-info': (context) => const AdditionalInfoScreen(),
           '/dashboard': (context) => const DashboardScreen(),
           '/home': (context) => const HomeScreen(),
+          '/live-exercise': (context) => const LiveExerciseScreen(),
         },
       ),
       ),

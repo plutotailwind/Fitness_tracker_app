@@ -28,12 +28,12 @@ class DesktopSplitView extends StatefulWidget {
     this.isRecording = false,
     this.isGuided = false,
     this.onReferenceTap,
-    this.autoPlayReference = false,
+    this.autoPlayReference = true,
     this.onReferencePicked,
     this.liveLandmarks,
     this.referenceLandmarks,
     this.disableWebcam = false,
-    this.disableReferenceVideo = false,
+    this.disableReferenceVideo = true,
   });
 
   @override
@@ -188,18 +188,10 @@ class _DesktopSplitViewState extends State<DesktopSplitView> {
       child: Row(
         children: [
           // Live camera view (left)
-          Expanded(
-            flex: 3,
-            child: _buildCameraView(),
-          ),
-          // Divider
-          Container(
-            width: 2,
-            color: Colors.grey.shade300,
-          ),
+          
           // Reference video view (right)
           Expanded(
-            flex: 2,
+           
             child: _buildReferenceView(),
           ),
         ],
@@ -207,162 +199,14 @@ class _DesktopSplitViewState extends State<DesktopSplitView> {
     );
   }
 
-  Widget _buildCameraView() {
-    return Container(
-      height: 220,
-      decoration: BoxDecoration(
-        color: Colors.grey.shade100,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(8),
-          bottomLeft: Radius.circular(8),
-        ),
-      ),
-      child: Column(
-        children: [
-          // Header
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: Colors.grey.shade200,
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(8),
-              ),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.videocam,
-                  size: 16,
-                  color: widget.isRecording ? Colors.red : Colors.grey,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'Live Camera',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: widget.isRecording ? Colors.red : Colors.black87,
-                  ),
-                ),
-                if (widget.isRecording) ...[
-                  const SizedBox(width: 8),
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: const BoxDecoration(
-                      color: Colors.red,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          
-          // Camera content
-          Expanded(
-            child: _buildCameraContent(),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCameraContent() {
-    if (widget.disableWebcam) {
-      return Container(
-        color: Colors.black,
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.videocam_off, size: 48, color: Colors.white60),
-              const SizedBox(height: 16),
-              Text('Webcam disabled (external Python will use it)', style: TextStyle(color: Colors.grey.shade300, fontSize: 12)),
-            ],
-          ),
-        ),
-      );
-    }
+   
   
-    if (widget.cameraService == null || !widget.cameraService!.isInitialized) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.videocam_off,
-              size: 48,
-              color: Colors.grey.shade400,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Camera not available',
-              style: TextStyle(
-                color: Colors.grey.shade600,
-                fontSize: 16,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Desktop mode: Use file upload instead',
-              style: TextStyle(
-                color: Colors.grey.shade500,
-                fontSize: 12,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
 
-    final controller = widget.cameraService!.cameraController;
-    if (controller != null && controller.value.isInitialized) {
-      final aspect = controller.value.aspectRatio == 0 || controller.value.aspectRatio.isNaN
-          ? 16 / 9
-          : controller.value.aspectRatio;
-      return ClipRRect(
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(8),
-        ),
-        child: Center(
-          child: AspectRatio(
-            aspectRatio: aspect,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                CameraPreview(controller),
-                IgnorePointer(
-                  child: CustomPaint(
-                    painter: SkeletonPainter(
-                      landmarks: widget.liveLandmarks ?? const {},
-                      lineColor: Colors.limeAccent,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
+  
+     
 
-    return Container(
-      color: Colors.black,
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.videocam, size: 48, color: Colors.white),
-            const SizedBox(height: 16),
-            Text(
-              'Camera initialized, waiting for stream...',
-              style: TextStyle(color: Colors.grey.shade300, fontSize: 12),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+
+    
 
   Widget _buildReferenceView() {
     return Container(
@@ -477,10 +321,10 @@ class _DesktopSplitViewState extends State<DesktopSplitView> {
             children: [
               const Icon(Icons.movie_creation_outlined, size: 48, color: Colors.white60),
               const SizedBox(height: 16),
-              const Text(
-                'Reference video disabled (external Python owns it)',
-                style: TextStyle(color: Colors.white70),
-              ),
+              // const Text(
+              //   'Reference video disabled (external Python owns it)',
+              //   style: TextStyle(color: Colors.white70),
+              // ),
               if (widget.referenceVideo?.videoPath != null) ...[
                 const SizedBox(height: 8),
                 Padding(
