@@ -1018,6 +1018,16 @@ class $FitnessChallengesTable extends FitnessChallenges
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pending'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1029,6 +1039,7 @@ class $FitnessChallengesTable extends FitnessChallenges
     endDate,
     entryCoins,
     targetJson,
+    status,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1108,6 +1119,12 @@ class $FitnessChallengesTable extends FitnessChallenges
         targetJson.isAcceptableOrUnknown(data['target_json']!, _targetJsonMeta),
       );
     }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
     return context;
   }
 
@@ -1153,6 +1170,10 @@ class $FitnessChallengesTable extends FitnessChallenges
         DriftSqlType.string,
         data['${effectivePrefix}target_json'],
       ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
     );
   }
 
@@ -1173,6 +1194,7 @@ class FitnessChallenge extends DataClass
   final DateTime endDate;
   final int entryCoins;
   final String? targetJson;
+  final String status;
   const FitnessChallenge({
     required this.id,
     required this.userId,
@@ -1183,6 +1205,7 @@ class FitnessChallenge extends DataClass
     required this.endDate,
     required this.entryCoins,
     this.targetJson,
+    required this.status,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1198,6 +1221,7 @@ class FitnessChallenge extends DataClass
     if (!nullToAbsent || targetJson != null) {
       map['target_json'] = Variable<String>(targetJson);
     }
+    map['status'] = Variable<String>(status);
     return map;
   }
 
@@ -1214,6 +1238,7 @@ class FitnessChallenge extends DataClass
       targetJson: targetJson == null && nullToAbsent
           ? const Value.absent()
           : Value(targetJson),
+      status: Value(status),
     );
   }
 
@@ -1232,6 +1257,7 @@ class FitnessChallenge extends DataClass
       endDate: serializer.fromJson<DateTime>(json['endDate']),
       entryCoins: serializer.fromJson<int>(json['entryCoins']),
       targetJson: serializer.fromJson<String?>(json['targetJson']),
+      status: serializer.fromJson<String>(json['status']),
     );
   }
   @override
@@ -1247,6 +1273,7 @@ class FitnessChallenge extends DataClass
       'endDate': serializer.toJson<DateTime>(endDate),
       'entryCoins': serializer.toJson<int>(entryCoins),
       'targetJson': serializer.toJson<String?>(targetJson),
+      'status': serializer.toJson<String>(status),
     };
   }
 
@@ -1260,6 +1287,7 @@ class FitnessChallenge extends DataClass
     DateTime? endDate,
     int? entryCoins,
     Value<String?> targetJson = const Value.absent(),
+    String? status,
   }) => FitnessChallenge(
     id: id ?? this.id,
     userId: userId ?? this.userId,
@@ -1270,6 +1298,7 @@ class FitnessChallenge extends DataClass
     endDate: endDate ?? this.endDate,
     entryCoins: entryCoins ?? this.entryCoins,
     targetJson: targetJson.present ? targetJson.value : this.targetJson,
+    status: status ?? this.status,
   );
   FitnessChallenge copyWithCompanion(FitnessChallengesCompanion data) {
     return FitnessChallenge(
@@ -1288,6 +1317,7 @@ class FitnessChallenge extends DataClass
       targetJson: data.targetJson.present
           ? data.targetJson.value
           : this.targetJson,
+      status: data.status.present ? data.status.value : this.status,
     );
   }
 
@@ -1302,7 +1332,8 @@ class FitnessChallenge extends DataClass
           ..write('startDate: $startDate, ')
           ..write('endDate: $endDate, ')
           ..write('entryCoins: $entryCoins, ')
-          ..write('targetJson: $targetJson')
+          ..write('targetJson: $targetJson, ')
+          ..write('status: $status')
           ..write(')'))
         .toString();
   }
@@ -1318,6 +1349,7 @@ class FitnessChallenge extends DataClass
     endDate,
     entryCoins,
     targetJson,
+    status,
   );
   @override
   bool operator ==(Object other) =>
@@ -1331,7 +1363,8 @@ class FitnessChallenge extends DataClass
           other.startDate == this.startDate &&
           other.endDate == this.endDate &&
           other.entryCoins == this.entryCoins &&
-          other.targetJson == this.targetJson);
+          other.targetJson == this.targetJson &&
+          other.status == this.status);
 }
 
 class FitnessChallengesCompanion extends UpdateCompanion<FitnessChallenge> {
@@ -1344,6 +1377,7 @@ class FitnessChallengesCompanion extends UpdateCompanion<FitnessChallenge> {
   final Value<DateTime> endDate;
   final Value<int> entryCoins;
   final Value<String?> targetJson;
+  final Value<String> status;
   const FitnessChallengesCompanion({
     this.id = const Value.absent(),
     this.userId = const Value.absent(),
@@ -1354,6 +1388,7 @@ class FitnessChallengesCompanion extends UpdateCompanion<FitnessChallenge> {
     this.endDate = const Value.absent(),
     this.entryCoins = const Value.absent(),
     this.targetJson = const Value.absent(),
+    this.status = const Value.absent(),
   });
   FitnessChallengesCompanion.insert({
     this.id = const Value.absent(),
@@ -1365,6 +1400,7 @@ class FitnessChallengesCompanion extends UpdateCompanion<FitnessChallenge> {
     required DateTime endDate,
     this.entryCoins = const Value.absent(),
     this.targetJson = const Value.absent(),
+    this.status = const Value.absent(),
   }) : userId = Value(userId),
        title = Value(title),
        description = Value(description),
@@ -1381,6 +1417,7 @@ class FitnessChallengesCompanion extends UpdateCompanion<FitnessChallenge> {
     Expression<DateTime>? endDate,
     Expression<int>? entryCoins,
     Expression<String>? targetJson,
+    Expression<String>? status,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1392,6 +1429,7 @@ class FitnessChallengesCompanion extends UpdateCompanion<FitnessChallenge> {
       if (endDate != null) 'end_date': endDate,
       if (entryCoins != null) 'entry_coins': entryCoins,
       if (targetJson != null) 'target_json': targetJson,
+      if (status != null) 'status': status,
     });
   }
 
@@ -1405,6 +1443,7 @@ class FitnessChallengesCompanion extends UpdateCompanion<FitnessChallenge> {
     Value<DateTime>? endDate,
     Value<int>? entryCoins,
     Value<String?>? targetJson,
+    Value<String>? status,
   }) {
     return FitnessChallengesCompanion(
       id: id ?? this.id,
@@ -1416,6 +1455,7 @@ class FitnessChallengesCompanion extends UpdateCompanion<FitnessChallenge> {
       endDate: endDate ?? this.endDate,
       entryCoins: entryCoins ?? this.entryCoins,
       targetJson: targetJson ?? this.targetJson,
+      status: status ?? this.status,
     );
   }
 
@@ -1449,6 +1489,9 @@ class FitnessChallengesCompanion extends UpdateCompanion<FitnessChallenge> {
     if (targetJson.present) {
       map['target_json'] = Variable<String>(targetJson.value);
     }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
     return map;
   }
 
@@ -1463,7 +1506,8 @@ class FitnessChallengesCompanion extends UpdateCompanion<FitnessChallenge> {
           ..write('startDate: $startDate, ')
           ..write('endDate: $endDate, ')
           ..write('entryCoins: $entryCoins, ')
-          ..write('targetJson: $targetJson')
+          ..write('targetJson: $targetJson, ')
+          ..write('status: $status')
           ..write(')'))
         .toString();
   }
@@ -3481,6 +3525,7 @@ typedef $$FitnessChallengesTableCreateCompanionBuilder =
       required DateTime endDate,
       Value<int> entryCoins,
       Value<String?> targetJson,
+      Value<String> status,
     });
 typedef $$FitnessChallengesTableUpdateCompanionBuilder =
     FitnessChallengesCompanion Function({
@@ -3493,6 +3538,7 @@ typedef $$FitnessChallengesTableUpdateCompanionBuilder =
       Value<DateTime> endDate,
       Value<int> entryCoins,
       Value<String?> targetJson,
+      Value<String> status,
     });
 
 class $$FitnessChallengesTableFilterComposer
@@ -3546,6 +3592,11 @@ class $$FitnessChallengesTableFilterComposer
 
   ColumnFilters<String> get targetJson => $composableBuilder(
     column: $table.targetJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3603,6 +3654,11 @@ class $$FitnessChallengesTableOrderingComposer
     column: $table.targetJson,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$FitnessChallengesTableAnnotationComposer
@@ -3646,6 +3702,9 @@ class $$FitnessChallengesTableAnnotationComposer
     column: $table.targetJson,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
 }
 
 class $$FitnessChallengesTableTableManager
@@ -3697,6 +3756,7 @@ class $$FitnessChallengesTableTableManager
                 Value<DateTime> endDate = const Value.absent(),
                 Value<int> entryCoins = const Value.absent(),
                 Value<String?> targetJson = const Value.absent(),
+                Value<String> status = const Value.absent(),
               }) => FitnessChallengesCompanion(
                 id: id,
                 userId: userId,
@@ -3707,6 +3767,7 @@ class $$FitnessChallengesTableTableManager
                 endDate: endDate,
                 entryCoins: entryCoins,
                 targetJson: targetJson,
+                status: status,
               ),
           createCompanionCallback:
               ({
@@ -3719,6 +3780,7 @@ class $$FitnessChallengesTableTableManager
                 required DateTime endDate,
                 Value<int> entryCoins = const Value.absent(),
                 Value<String?> targetJson = const Value.absent(),
+                Value<String> status = const Value.absent(),
               }) => FitnessChallengesCompanion.insert(
                 id: id,
                 userId: userId,
@@ -3729,6 +3791,7 @@ class $$FitnessChallengesTableTableManager
                 endDate: endDate,
                 entryCoins: entryCoins,
                 targetJson: targetJson,
+                status: status,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

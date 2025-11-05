@@ -46,6 +46,7 @@ class FitnessChallenges extends Table {
   DateTimeColumn get endDate => dateTime()();
   IntColumn get entryCoins => integer().withDefault(const Constant(0))();
   TextColumn get targetJson => text().nullable()();
+  TextColumn get status => text().withDefault(const Constant('pending'))(); // pending, ongoing, completed
 }
 
 class ZenBalances extends Table {
@@ -91,7 +92,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -135,6 +136,14 @@ class AppDatabase extends _$AppDatabase {
         ''');
         await customStatement('DROP TABLE exercise_sessions;');
         await customStatement('ALTER TABLE exercise_sessions_mig RENAME TO exercise_sessions;');
+      }
+      if (from < 6) {
+        // Add status column to fitness_challenges
+        try {
+          await customStatement("ALTER TABLE fitness_challenges ADD COLUMN status TEXT NOT NULL DEFAULT 'pending';");
+        } catch (_) {
+          // ignore if already exists
+        }
       }
     },
   );
@@ -252,6 +261,7 @@ class AppDatabase extends _$AppDatabase {
         endDate: endDate,
         entryCoins: Value(entryCoins),
         targetJson: Value(targetJson ?? ''),
+        status: const Value('pending'),
       ));
       await updateZenCoins(userId, -entryCoins, type: 'challenge_entry', description: 'Entry for '+title);
       return challengeId;
@@ -262,8 +272,32 @@ class AppDatabase extends _$AppDatabase {
   Future<List<FitnessChallenge>> getChallengesForUser(int userId) {
     return (select(fitnessChallenges)
           ..where((c) => c.userId.equals(userId))
-          ..orderBy([(c) => OrderingTerm.desc(c.startDate)]))
+          ..orderBy([
+            // Show ongoing first, then pending, then completed by date
+            (c) => OrderingTerm.desc(CustomExpression<int>("CASE status WHEN 'ongoing' THEN 2 WHEN 'pending' THEN 1 ELSE 0 END")),
+            (c) => OrderingTerm.desc(c.startDate)
+          ]))
         .get();
+  }
+
+  // Challenge lifecycle
+  Future<void> startChallenge(int challengeId) async {
+    await (update(fitnessChallenges)..where((c) => c.id.equals(challengeId))).write(
+      const FitnessChallengesCompanion(status: Value('ongoing')),
+    );
+  }
+
+  Future<void> completeChallenge({required int challengeId}) async {
+    await transaction(() async {
+      final c = await (select(fitnessChallenges)..where((t) => t.id.equals(challengeId))).getSingle();
+      // Mark completed
+      await (update(fitnessChallenges)..where((t) => t.id.equals(challengeId))).write(
+        const FitnessChallengesCompanion(status: Value('completed')),
+      );
+      // Reward 1.5x entry
+      final reward = (c.entryCoins * 1.5).round();
+      await updateZenCoins(c.userId, reward, type: 'challenge_reward', description: 'Reward for '+c.title);
+    });
   }
 
   // Exercise sessions & feedback

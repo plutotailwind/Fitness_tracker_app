@@ -43,6 +43,22 @@ class _ChallengesListScreenState extends State<ChallengesListScreen> {
   Widget _buildChallengeCard(FitnessChallenge c) {
     final startStr = DateFormat('MMM dd, yyyy').format(c.startDate);
     final endStr = DateFormat('MMM dd, yyyy').format(c.endDate);
+    final status = (c.status ?? 'pending').toLowerCase();
+    Color chipColor;
+    String chipText;
+    switch (status) {
+      case 'ongoing':
+        chipColor = Colors.orange;
+        chipText = 'ONGOING';
+        break;
+      case 'completed':
+        chipColor = Colors.green;
+        chipText = 'COMPLETED';
+        break;
+      default:
+        chipColor = Colors.grey;
+        chipText = 'PENDING';
+    }
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Padding(
@@ -66,6 +82,16 @@ class _ChallengesListScreenState extends State<ChallengesListScreen> {
                       fontSize: 12,
                     ),
                   ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: chipColor.withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: chipColor.withOpacity(0.5)),
+                  ),
+                  child: Text(chipText, style: TextStyle(color: chipColor, fontWeight: FontWeight.w600, fontSize: 11)),
                 ),
               ],
             ),
@@ -105,13 +131,58 @@ class _ChallengesListScreenState extends State<ChallengesListScreen> {
                 const SizedBox(width: 4),
                 Text('Entry: 🪙 ${c.entryCoins}', style: TextStyle(color: Colors.grey[600], fontSize: 12)),
                 const Spacer(),
-                OutlinedButton.icon(
-                  onPressed: () {},
-                  icon: const Icon(Icons.play_arrow),
-                  label: const Text('Start'),
-                ),
+                if (status == 'pending')
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      final db = context.read<AppDatabase>();
+                      await db.startChallenge(c.id);
+                      if (!mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Challenge started')));
+                      _load();
+                    },
+                    icon: const Icon(Icons.play_arrow),
+                    label: const Text('Start'),
+                  )
+                else if (status == 'ongoing')
+                  FilledButton.icon(
+                    onPressed: () async {
+                      final db = context.read<AppDatabase>();
+                      await db.completeChallenge(challengeId: c.id);
+                      if (!mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Challenge completed! +${(c.entryCoins * 1.5).round()} 🪙')));
+                      _load();
+                    },
+                    icon: const Icon(Icons.flag),
+                    label: const Text('Finish'),
+                  )
+                else
+                  const SizedBox.shrink(),
               ],
             ),
+            if (status == 'completed') ...[
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: Colors.amber.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.amber.withOpacity(0.4)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.emoji_events, color: Colors.amber),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Badge earned: '+c.title,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ],
         ),
       ),
